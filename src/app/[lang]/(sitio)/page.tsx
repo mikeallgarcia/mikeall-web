@@ -198,13 +198,13 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           <h1 className="font-display text-[clamp(3.5rem,14vw,8.5rem)] leading-[0.84] font-black tracking-[-0.045em] uppercase [font-stretch:72%]">
             {c.titleA}
             <br />
-            <RotatingWord words={c.words} className="text-[#ff6fb3]" />
+            <RotatingWord words={c.words} className="text-accent-bright" />
           </h1>
           <p className="max-w-xl text-[17px] leading-relaxed text-white/80 sm:text-[19px]">{c.lead}</p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <a
               href="#cotizar"
-              className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-accent px-7 font-display text-[16px] font-bold text-white transition hover:bg-accent-soft"
+              className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-accent px-7 font-display text-[16px] font-bold text-on-accent transition hover:bg-accent-soft"
             >
               {c.quote} <ArrowRight size={18} aria-hidden />
             </a>
@@ -220,7 +220,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           <ul className="no-scrollbar mx-auto flex max-w-7xl gap-8 overflow-x-auto px-4 py-4 pr-16 text-[13px] whitespace-nowrap text-white/80 sm:px-6 lg:justify-center">
             {c.strip.map((s) => (
               <li key={s} className="flex items-center gap-2">
-                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#ff6fb3]" />
+                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-accent-bright" />
                 {s}
               </li>
             ))}
@@ -262,7 +262,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
                     <ArrowUpRight
                       size={22}
                       aria-hidden
-                      className="transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#ff6fb3]"
+                      className="transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent-bright"
                     />
                   </span>
                   <span className="relative mt-auto pt-16 font-display text-[clamp(1.7rem,3vw,2.4rem)] leading-none font-extrabold text-white [font-stretch:85%]">
@@ -273,7 +273,9 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
                     <span className="text-[13px] text-white/70">
                       {c.from} <b className="text-[16px] text-white">{money(fromPrice(path), lang)}</b> {c.per[path]}
                     </span>
-                    <span className="rounded-full bg-accent px-4 py-2 text-[13px] font-bold">{c.cta}</span>
+                    <span className="rounded-full bg-accent px-4 py-2 text-[13px] font-bold text-on-accent">
+                      {c.cta}
+                    </span>
                   </span>
                 </a>
               </li>
