@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Cotización · Mikeall García sobre Millstone Core</title>
+    <!--
+  Cotización tradicional de Mikeall García, con el mismo formato de la de Luxia Labs.
+  Acompaña a la propuesta visual (public/propuesta-mikeall-garcia.pdf); no la reemplaza.
+  Para regenerarla: abre este archivo en Chrome, Imprimir > Guardar como PDF, tamaño Carta,
+  márgenes Ninguno, con gráficos de fondo. Guarda el resultado en public/cotizacion-mikeall-garcia.pdf.
+  Lo marcado en amarillo (clase .ph) son datos que faltan por definir.
+-->
+    <style>
+      @font-face {
+        font-family: Body;
+        src: url(fonts/roboto-latin-wght-normal.woff2) format("woff2");
+        font-weight: 100 900;
+      }
+      @font-face {
+        font-family: Serif;
+        src: url(fonts/playfair-display-latin-wght-italic.woff2) format("woff2");
+        font-weight: 400 900;
+      }
+      @font-face {
+        font-family: Serif;
+        src: url(fonts/playfair-display-latin-wght-italic.woff2) format("woff2");
+        font-weight: 400 900;
+        font-style: italic;
+      }
+      @font-face {
+        font-family: Body;
+        src: url(fonts/roboto-latin-wght-italic.woff2) format("woff2");
+        font-weight: 100 900;
+        font-style: italic;
+      }
+      @font-face {
+        font-family: Inter;
+        src: url(fonts/inter-latin-wght-normal.woff2) format("woff2");
+        font-weight: 100 900;
+      }
+      .opt td {
+        color: #555;
+      }
+      .strike {
+        text-decoration: line-through;
+        color: #8a93a0;
+        font-weight: 400;
+        margin-right: 6px;
+      }
+      @page {
+        size: Letter;
+        margin: 0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      body {
+        margin: 0;
+        font-family: Body, Arial, sans-serif;
+        color: #222;
+        font-size: 10.2pt;
+        line-height: 1.45;
+      }
+      .h {
+        font-family: Inter, Arial, sans-serif;
+      }
+      .page {
+        width: 8.5in;
+        height: 11in;
+        position: relative;
+        padding: 0.55in 0.75in 1.55in;
+        page-break-after: always;
+        overflow: hidden;
+      }
+      .page:last-child {
+        page-break-after: auto;
+      }
+      .top {
+        text-align: center;
+      }
+      .top img {
+        height: 40px;
+        margin: 0 auto;
+        display: block;
+      }
+      .top small {
+        display: block;
+        font-size: 7.5pt;
+        color: #222;
+        margin-top: 4px;
+      }
+      .foot {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+      }
+      .foot .cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        align-items: center;
+        padding: 0 0.75in 12px;
+        font-size: 8.5pt;
+        text-align: center;
+      }
+      .foot .cols > div + div {
+        border-left: 2px solid #222;
+      }
+      .foot .cols b {
+        font-family: Inter, Arial, sans-serif;
+        font-size: 10pt;
+      }
+      .foot .band {
+        background: #0f1b3d;
+        color: #fff;
+        text-align: center;
+        font-size: 8pt;
+        letter-spacing: 0.04em;
+        padding: 9px 0;
+      }
+      .wm {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .wm span {
+        transform: rotate(-32deg);
+        font-family: Inter, Arial, sans-serif;
+        font-weight: 800;
+        font-size: 56pt;
+        color: rgba(15, 27, 61, 0.05);
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+      }
+      .z {
+        position: relative;
+        z-index: 1;
+      }
+      h1 {
+        font-family: Inter, Arial, sans-serif;
+        font-weight: 700;
+        font-size: 13pt;
+        margin: 0;
+        color: #111;
+      }
+      .hrow {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 20px;
+        margin-top: 30px;
+      }
+      .num {
+        font-family: Inter, Arial, sans-serif;
+        font-weight: 700;
+        font-size: 9pt;
+        white-space: nowrap;
+      }
+      p {
+        margin: 0 0 9px;
+        text-align: justify;
+      }
+      .ind {
+        text-indent: 36px;
+      }
+      .sig {
+        font-family: Serif, Georgia, serif;
+        font-style: italic;
+        font-size: 22pt;
+        color: #111;
+        margin: 4px 0 0;
+      }
+      .logos {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 20px;
+        padding: 14px 18px;
+        border: 1px solid #dce3ea;
+        border-radius: 6px;
+      }
+      .blk {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr 1fr;
+        gap: 10px;
+        margin-top: 14px;
+        align-items: start;
+      }
+      .blk .lbl {
+        font-family: Inter, Arial, sans-serif;
+        font-weight: 700;
+        font-size: 13pt;
+      }
+      .blk .val {
+        font-family: Inter, Arial, sans-serif;
+        font-weight: 700;
+        font-size: 13pt;
+        margin-top: 6px;
+      }
+      .cli {
+        margin-top: 14px;
+      }
+      .cli b {
+        font-family: Inter, Arial, sans-serif;
+        font-size: 10pt;
+      }
+      table.meta {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 14px;
+        font-size: 8.5pt;
+      }
+      table.meta th {
+        border: 1px solid #9aa4b2;
+        text-align: left;
+        font-family: Inter, Arial, sans-serif;
+        font-weight: 600;
+        font-size: 9pt;
+        padding: 5px 6px;
+        color: #0f1b3d;
+      }
+      table.meta td {
+        padding: 5px 6px;
+      }
+      table.items {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 14px;
+      }
+      table.items th {
+        text-align: left;
+        font-family: Inter, Arial, sans-serif;
+        font-weight: 700;
+        font-size: 9pt;
+        padding: 6px 6px;
+        border-bottom: 1.5px solid #222;
+      }
+      table.items td {
+        padding: 5px 6px;
+        vertical-align: top;
+        font-size: 9.3pt;
+        border-bottom: 1px solid #e3e7ec;
+      }
+      table.items td.q {
+        font-weight: 700;
+        width: 58px;
+      }
+      table.items td.p,
+      table.items td.t {
+        width: 100px;
+        white-space: nowrap;
+      }
+      table.items td small {
+        display: block;
+        font-style: italic;
+        color: #555;
+        font-size: 7.5pt;
+        margin-top: 1px;
+        line-height: 1.35;
+      }
+      .tot {
+        margin-left: auto;
+        width: 310px;
+        margin-top: 12px;
+        font-size: 10pt;
+      }
+      .tot div {
+        display: flex;
+        justify-content: space-between;
+        padding: 3px 0;
+      }
+      .tot div.f {
+        font-style: italic;
+        color: #444;
+      }
+      .tot div.T {
+        font-weight: 700;
+        border-top: 1px solid #222;
+        margin-top: 4px;
+        padding-top: 6px;
+      }
+      .note {
+        font-size: 8pt;
+        text-align: center;
+        font-weight: 700;
+        margin-top: 14px;
+      }
+      .firm {
+        display: flex;
+        gap: 40px;
+        margin-top: 16px;
+        font-family: Inter, Arial, sans-serif;
+        font-weight: 700;
+        font-size: 9pt;
+      }
+      .firm span {
+        flex: 1;
+        border-bottom: 1px solid #222;
+        padding-bottom: 22px;
+      }
+      h2 {
+        font-family: Inter, Arial, sans-serif;
+        font-size: 11.5pt;
+        margin: 12px 0 6px;
+        color: #0f1b3d;
+      }
+      ul {
+        margin: 0 0 8px;
+        padding-left: 18px;
+      }
+      li {
+        margin: 2px 0;
+      }
+      .box {
+        border: 1px solid #dce3ea;
+        border-radius: 6px;
+        padding: 9px 13px;
+        margin-top: 6px;
+      }
+      .ph {
+        background: #fff3d6;
+        color: #6b4a00;
+        font-weight: 700;
+        padding: 0 4px;
+        border-radius: 2px;
+        font-style: normal;
+      }
+      .fase {
+        display: grid;
+        grid-template-columns: 118px 1fr;
+        gap: 10px;
+        padding: 5px 0;
+        border-bottom: 1px solid #e3e7ec;
+        font-size: 9.3pt;
+        line-height: 1.38;
+      }
+      .p2 table.items td {
+        padding: 4px 6px;
+      }
+      .p2 .blk,
+      .p2 .cli,
+      .p2 table.meta,
+      .p2 table.items {
+        margin-top: 11px;
+      }
+      .fase b {
+        font-family: Inter, Arial, sans-serif;
+        font-size: 9.3pt;
+        color: #1906f5;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Página 1 · Carta -->
+    <section class="page">
+      <div class="wm"><span>MILLSTONE · CONFIDENCIAL</span></div>
+      <div class="z">
+        <div class="top">
+          <img src="millstone_logo.png" alt="Millstone" /><small>2093 Philadelphia Pike #4320 Claymont, DE 19703</small>
+        </div>
+        <div class="hrow">
+          <h1>Mikeall García</h1>
+          <h1>1 de diciembre, 2026</h1>
+        </div>
+        <div class="hrow" style="margin-top: 14px">
+          <h1 style="color: #0f1b3d">Propuesta para Mikeall García sobre Millstone Core</h1>
+          <span class="num">#<span class="ph">NÚMERO</span></span>
+        </div>
+        <p style="margin-top: 22px">Estimado Mikeall</p>
+        <p class="ind">
+          Tu música ya habla por ti: canciones a la medida, jingles, shows en vivo, mezcla, máster y sesiones de
+          grabación, con un público que te descubre en Instagram y te escucha en SoundCloud. Lo que proponemos es que tu
+          sitio sea, además de tu vitrina, el <b>lugar donde se cierra cada negocio</b>: donde el cliente te escucha, te
+          pide, te paga y recibe su música.
+        </p>
+        <p class="ind">
+          Hoy cada cliente nuevo empieza con un mensaje, y las cotizaciones, los depósitos, los archivos para masterizar
+          y los horarios de sesión pasan por chats que no dejan un registro ordenado. Sobre Millstone Core tendrías un
+          <b>sitio que se escucha</b> con un <b>cotizador</b> que arma el precio mientras el cliente elige y cobra el
+          depósito en línea, un <b>área del cliente</b> con sus pedidos, pagos, archivos y sesiones, y
+          <b>tu panel</b> con las solicitudes del día, la agenda, el portafolio y las finanzas. Todo en español e inglés
+          y pensado para el teléfono.
+        </p>
+        <p class="ind">
+          Como ya tienes presencia y contenido, el desarrollo va con <b>precio de migración</b> y en una sola fase. Al
+          aceptar la cotización revisaremos contigo tus servicios, precios, depósitos y políticas para dejarlos
+          configurados en la plataforma.
+        </p>
+        <p class="ind">Puedes ver el demo privado y el video explicativo en el enlace que te compartimos.</p>
+        <p>Si tienes alguna pregunta por favor no dudes en comunicarte conmigo vía email hello@millstone.solutions</p>
+        <p>Saludos cordiales,</p>
+        <p class="sig">Henry Monegro</p>
+        <p style="margin: 0">Henry Monegro<br />CEO &amp; Founder<br />Millstone, LLC</p>
+        <div class="logos">
+          <img src="millstone_logo.png" alt="Millstone" style="height: 30px" />
+          <span class="h" style="font-weight: 700; font-size: 9pt; color: #6b7685; letter-spacing: 0.1em">PARA</span>
+          <img src="mikeall-logo.png" alt="Mikeall García" style="height: 54px" />
+        </div>
+      </div>
+      <div class="foot">
+        <div class="cols">
+          <div><b>Millstone, Llc</b></div>
+          <div>2093 Philadelphia Pike #4320<br />Claymont, DE 19703</div>
+          <div>Phone: (407) 478-8649<br />E-mail: hello@millstone.solutions</div>
+        </div>
+        <div class="band">CREATIVE SOLUTIONS | CORPORATE COMMUNICATIONS | BUSINESS PLANNING &amp; ANALYTICS</div>
+      </div>
+    </section>
+
+    <!-- Página 2 · Cotización -->
+    <section class="page p2">
+      <div class="wm"><span>MILLSTONE · CONFIDENCIAL</span></div>
+      <div class="z">
+        <div class="top">
+          <img src="millstone_logo.png" alt="Millstone" /><small>2093 Philadelphia Pike #4320 Claymont, DE 19703</small>
+        </div>
+        <div class="blk">
+          <div>
+            <b class="h" style="font-size: 10.5pt">Millstone, LLC</b><br />2093 Philadelphia Pike #4320<br />Claymont,
+            DE 19703<br /><span style="color: #1f4e9c">hello@Millstone.Solutions</span>
+          </div>
+          <div>
+            <div class="lbl">COTIZACIÓN #</div>
+            <div class="val"><span class="ph">NÚMERO</span></div>
+          </div>
+          <div>
+            <div class="lbl">FECHA</div>
+            <div class="val">01/12/2026</div>
+          </div>
+        </div>
+        <div class="cli"><b>Mikeall García</b><br />República Dominicana<br />Instagram @mikeall_garcia</div>
+        <table class="meta">
+          <tr>
+            <th>REPRESENTANTE</th>
+            <th>CLIENTE</th>
+            <th>SERVICIOS</th>
+            <th>FECHA</th>
+          </tr>
+          <tr>
+            <td>HENRY MONEGRO</td>
+            <td>MIKEALL GARCÍA</td>
+            <td style="text-decoration: underline">PLATAFORMA MIKEALL GARCÍA</td>
+            <td>01/12/2026</td>
+          </tr>
+        </table>
+        <table class="items">
+          <tr>
+            <th>CANTIDAD</th>
+            <th>DESCRIPCIÓN</th>
+            <th>PRECIO</th>
+            <th>TOTAL</th>
+          </tr>
+          <tr>
+            <td class="q">1</td>
+            <td>
+              Desarrollo de la plataforma <b>(PAGO ÚNICO)</b
+              ><small
+                >Una sola fase. Sitio de una página enfocado en vender, con portafolio que se escucha y cotizador a
+                pantalla completa que termina en el pago del depósito. Área del cliente con pedidos, pagos, archivos,
+                sesiones y mensajes. Panel con el día, solicitudes, pedidos, agenda, portafolio, servicios y finanzas.
+                Español e inglés, modo claro y oscuro.</small
+              >
+            </td>
+            <td class="p"><span class="strike">US$550.00</span></td>
+            <td class="t">US$320.00</td>
+          </tr>
+          <tr>
+            <td class="q">1</td>
+            <td>
+              Hospedaje y servidor <b>(ANUAL)</b
+              ><small
+                >Hosting, servidor, base de datos, almacenamiento de archivos de clientes, licencia de Millstone Core y
+                sus módulos, actualizaciones, respaldos y soporte.</small
+              >
+            </td>
+            <td class="p">US$480.00</td>
+            <td class="t">US$480.00</td>
+          </tr>
+          <tr>
+            <td class="q">1</td>
+            <td>
+              Conexión con tu dominio y correos de la plataforma<small
+                >Avisos de solicitud recibida, cotización enviada, pago recibido, recordatorio de sesión y entrega
+                lista.</small
+              >
+            </td>
+            <td class="p"><i>Incluido</i></td>
+            <td class="t"><i>Incluido</i></td>
+          </tr>
+          <tr class="opt">
+            <td class="q">1</td>
+            <td>Desarrollo continuo (opcional)<small>Mejoras y funciones nuevas cada mes, si las quieres.</small></td>
+            <td class="p">US$320.00 / mes</td>
+            <td class="t"><i>No incluido</i></td>
+          </tr>
+        </table>
+        <div class="tot">
+          <div><span>Desarrollo de la plataforma</span><span>US$320.00</span></div>
+          <div><span>Hospedaje y servidor (anual)</span><span>US$480.00</span></div>
+          <div><span>Cargo por procesamiento (4.4%)</span><span>US$35.20</span></div>
+          <div class="T"><span>Total</span><span>US$835.20</span></div>
+          <div class="f"><span>Saldo al entregar la plataforma (50%)</span><span>US$417.60</span></div>
+          <div class="T"><span>Total hoy a pagar (50%)</span><span>US$417.60</span></div>
+        </div>
+        <p class="note" style="margin-top: 12px">Nota: No incluye la compra del dominio.</p>
+        <p style="text-align: center; font-size: 8.5pt; margin: 4px 0 0">
+          Forma de pago y condiciones en la página siguiente.
+        </p>
+      </div>
+      <div class="foot">
+        <div class="cols">
+          <div><b>Millstone, Llc</b></div>
+          <div>2093 Philadelphia Pike #4320<br />Claymont, DE 19703</div>
+          <div>Phone: (407) 478-8649<br />E-mail: hello@millstone.solutions</div>
+        </div>
+        <div class="band">CREATIVE SOLUTIONS | CORPORATE COMMUNICATIONS | BUSINESS PLANNING &amp; ANALYTICS</div>
+      </div>
+    </section>
+
+    <!-- Página 3 · Alcance, lo que necesitamos, forma de pago y aceptación -->
+    <section class="page">
+      <div class="wm"><span>MILLSTONE · CONFIDENCIAL</span></div>
+      <div class="z">
+        <div class="top">
+          <img src="millstone_logo.png" alt="Millstone" /><small>2093 Philadelphia Pike #4320 Claymont, DE 19703</small>
+        </div>
+        <h2 style="margin-top: 14px">Alcance</h2>
+        <div class="fase">
+          <b>Sitio público</b
+          ><span
+            >Una sola página enfocada en vender: video de tus eventos, servicios, portafolio que se escucha con
+            reproductor que sigue sonando, shows en vivo, cómo funciona, preguntas y contacto. Cotizador a pantalla
+            completa por pasos, con el precio en vivo y el pago del depósito al final. Agenda de llamadas con tu
+            calendario. Precios en dólares o en pesos.</span
+          >
+        </div>
+        <div class="fase">
+          <b>Área del cliente</b
+          ><span
+            >Cada cliente con su cuenta: solicitudes y cotizaciones para aceptar en línea, pago del depósito y del
+            saldo, archivos privados (sube su material, escucha la vista previa y descarga la entrega final al pagar el
+            saldo), revisiones, sesiones, mensajes y recibos.</span
+          >
+        </div>
+        <div class="fase">
+          <b>Tu panel</b
+          ><span
+            >Hoy: solicitudes nuevas, cotizaciones por vencer, agenda del día, entregas pendientes y pagos. Armar y
+            enviar cotizaciones, pedidos y archivos, agenda que se mueve arrastrando, portafolio, servicios, precios,
+            depósitos, finanzas y la paleta de colores del portal.</span
+          >
+        </div>
+        <p style="font-size: 8.5pt; color: #555; margin: 6px 0 0">
+          Idiomas: español (principal) e inglés. Tú eres dueño de tu marca, tu dominio, tu contenido, tu música y la
+          relación con tus clientes; Millstone Core y sus módulos se licencian.
+        </p>
+        <h2>Lo que necesitamos de ti</h2>
+        <div class="box">
+          <b class="h" style="font-size: 9.3pt">1. Marca y contenido</b>
+          <ul>
+            <li>Dominio confirmado (por ejemplo mikeallgarcia.com) y comprado a tu nombre.</li>
+            <li>Logo, colores y fotos tuyas en alta calidad.</li>
+            <li>Audios y videos para el portafolio, con permiso de los clientes que se mencionen.</li>
+          </ul>
+          <b class="h" style="font-size: 9.3pt">2. Servicios, cobros y políticas</b>
+          <p style="margin: 4px 0 0">
+            Cuáles servicios van por cotización y cuáles con precio fijo, depósitos y revisiones incluidas. Dónde está
+            registrado el negocio y en qué moneda cobras, que define el proveedor de pagos. Políticas de cancelación,
+            archivos y derechos de autor de canciones y jingles, revisadas con un abogado.
+          </p>
+        </div>
+        <h2>Forma de pago</h2>
+        <div class="box">
+          <p style="margin: 0">
+            Total de <b>US$835.20</b>: desarrollo de la plataforma (US$320.00), primer año de hospedaje y servidor
+            (US$480.00) y cargo por procesamiento de pago del 4.4% (US$35.20). Se paga en dos partes:
+          </p>
+          <ul style="margin-top: 6px">
+            <li><b>50% al aceptar la cotización:</b> US$417.60.</li>
+            <li><b>50% al entregar la plataforma:</b> US$417.60.</li>
+            <li><b>Desarrollo:</b> una sola fase, <span class="ph">DURACIÓN</span>.</li>
+            <li>
+              <b>Hospedaje y servidor:</b> US$480.00 cada año a partir de la publicación, más el 4.4% de procesamiento.
+            </li>
+            <li><b>Desarrollo continuo:</b> opcional, US$320.00 al mes.</li>
+          </ul>
+        </div>
+        <h2>Aceptación</h2>
+        <p>Al aceptar esta cotización el cliente acepta los términos y condiciones de Millstone, LLC.</p>
+        <div class="firm"><span>FIRMA:</span><span>FECHA:</span></div>
+      </div>
+      <div class="foot">
+        <div class="cols">
+          <div><b>Millstone, Llc</b></div>
+          <div>2093 Philadelphia Pike #4320<br />Claymont, DE 19703</div>
+          <div>Phone: (407) 478-8649<br />E-mail: hello@millstone.solutions</div>
+        </div>
+        <div class="band">CREATIVE SOLUTIONS | CORPORATE COMMUNICATIONS | BUSINESS PLANNING &amp; ANALYTICS</div>
+      </div>
+    </section>
+  </body>
+</html>

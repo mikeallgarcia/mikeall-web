@@ -15,7 +15,7 @@ import { schedule } from "@/config/schedule";
 import { appHref } from "@/config/urls";
 import { clock, dayLabel, quoteSummary, quoteTitle } from "@/lib/quote-summary";
 import { DOP_PER_USD } from "@/config/currency";
-import { useCurrency, usePrice } from "./currency-switch";
+import { CurrencyToggle, useCurrency, usePrice } from "./currency-switch";
 import { useI18n } from "./i18n-provider";
 import { Wordmark } from "./wordmark";
 
@@ -551,6 +551,7 @@ export function QuoteFunnel() {
       <div className="flex items-center justify-between gap-3">
         <span className="text-[11px] font-semibold tracking-[0.22em] text-muted uppercase">{c.receipt.title}</span>
         <span aria-hidden className="h-px flex-1 bg-line" />
+        <CurrencyToggle />
       </div>
       {!path ? (
         <p className="py-6 text-[14px] text-muted">{c.receipt.empty}</p>
