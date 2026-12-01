@@ -187,7 +187,30 @@ body {
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5.5rem;
+}
+
+/*
+ * Anclas del menú. Las secciones ya traen su propio relleno arriba, así que la sección empieza
+ * escondida detrás del menú flotante y el título cae justo debajo, sin asomar la sección anterior.
+ * Contacto no tiene relleno arriba: su tarjeta necesita el espacio del menú.
+ */
+@layer base {
+  #servicios,
+  #musica,
+  #en-vivo,
+  #como-funciona,
+  #preguntas {
+    scroll-margin-top: 0;
+    @media (min-width: 64rem) {
+      scroll-margin-top: -1.5rem;
+    }
+  }
+  #contacto {
+    scroll-margin-top: 6rem;
+    @media (min-width: 64rem) {
+      scroll-margin-top: 6.5rem;
+    }
+  }
 }
 
 /* Cotizador a pantalla completa: cada paso entra desde abajo, el precio "salta" y la foto de fondo respira. */

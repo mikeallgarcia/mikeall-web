@@ -17,10 +17,10 @@ import { site } from "@/config/site";
 import { appHref } from "@/config/urls";
 import { store } from "@/lib/demo-store";
 import { pageI18n } from "@/lib/i18n/server";
-import { money } from "@/lib/format";
+import { price } from "@/lib/format";
+import { getCurrency } from "@/lib/currency-server";
 import { HeroVideo, RotatingWord } from "@/components/hero-video";
 import { WorkRow } from "@/components/work-row";
-import { ExampleTag } from "@/components/ui";
 
 // Los trabajos los edita Mikeall en su panel: se leen en cada visita.
 export const dynamic = "force-dynamic";
@@ -86,11 +86,10 @@ const COPY = {
     aboutEyebrow: "Sobre Mikeall",
     aboutTitle: "Un negocio de música, no solo un artista.",
     aboutBody:
-      "Mikeall García canta, compone, produce y dirige cada sesión desde Punta Cana. Trabaja con personas, marcas y artistas de toda República Dominicana y de afuera. Texto de ejemplo: lo cambiamos por su biografía real.",
+      "Mikeall García canta, compone, produce y dirige cada sesión desde Punta Cana. Trabaja con personas, marcas y artistas de toda República Dominicana y de afuera.",
     contactTitle: "Hablemos",
     whatsapp: "Escribir por WhatsApp",
     account: "Entrar a mi cuenta",
-    example: "Ejemplo",
   },
   en: {
     eyebrow: "Dominican Republic",
@@ -145,11 +144,10 @@ const COPY = {
     aboutEyebrow: "About Mikeall",
     aboutTitle: "A music business, not just an artist.",
     aboutBody:
-      "Mikeall García sings, writes, produces and runs every session from Punta Cana. He works with people, brands and artists across the Dominican Republic and abroad. Sample text: we'll replace it with his real bio.",
+      "Mikeall García sings, writes, produces and runs every session from Punta Cana. He works with people, brands and artists across the Dominican Republic and abroad.",
     contactTitle: "Let's talk",
     whatsapp: "Message on WhatsApp",
     account: "Go to my account",
-    example: "Sample",
   },
 };
 
@@ -178,6 +176,7 @@ function Title({ children, className = "" }: { children: React.ReactNode; classN
 export default async function HomePage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang, t } = await pageI18n(params);
   const c = COPY[lang];
+  const cur = await getCurrency();
   const works = store()
     .works.filter((w) => w.published !== false)
     .sort((a, b) => Number(b.featured) - Number(a.featured))
@@ -271,7 +270,8 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
                   <span className="relative mt-2 max-w-sm text-[14px] text-white/75">{text}</span>
                   <span className="relative mt-4 flex items-center justify-between gap-3 border-t border-white/15 pt-4 text-white">
                     <span className="text-[13px] text-white/70">
-                      {c.from} <b className="text-[16px] text-white">{money(fromPrice(path), lang)}</b> {c.per[path]}
+                      {c.from} <b className="text-[16px] text-white">{price(fromPrice(path), lang, cur)}</b>{" "}
+                      {c.per[path]}
                     </span>
                     <span className="rounded-full bg-accent px-4 py-2 text-[13px] font-bold text-on-accent">
                       {c.cta}
@@ -352,7 +352,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
                     {f.text && <span className="text-[13px] text-muted">{f.text[lang]}</span>}
                   </span>
                   <span className="text-[14px] whitespace-nowrap text-soft">
-                    <b className="text-ink">{money(f.price, lang)}</b> {c.perHour}
+                    <b className="text-ink">{price(f.price, lang, cur)}</b> {c.perHour}
                   </span>
                 </li>
               ))}
@@ -448,9 +448,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           <div className="flex flex-col gap-5 p-6 sm:p-10 lg:p-14">
             <Eyebrow>{c.aboutEyebrow}</Eyebrow>
             <Title className="text-[clamp(2rem,4.5vw,3.5rem)]">{c.aboutTitle}</Title>
-            <p className="text-[16px] leading-relaxed text-muted">
-              {c.aboutBody} <ExampleTag>{c.example}</ExampleTag>
-            </p>
+            <p className="text-[16px] leading-relaxed text-muted">{c.aboutBody}</p>
             <div className="mt-2 border-t border-line pt-6">
               <span className="font-display text-[28px] font-extrabold">{c.contactTitle}</span>
               <dl className="mt-4 grid gap-4 text-[15px] sm:grid-cols-2">

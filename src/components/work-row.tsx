@@ -4,7 +4,6 @@ import type { Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/es";
 import type { Work } from "@/lib/types";
 import { PlayButton } from "./player";
-import { ExampleTag } from "./ui";
 
 /** Fila de un trabajo: se escucha ahí mismo. Los trabajos los maneja Mikeall desde su panel. */
 export function WorkRow({ work, index, lang, t }: { work: Work; index: number; lang: Locale; t: Dict }) {
@@ -27,7 +26,6 @@ export function WorkRow({ work, index, lang, t }: { work: Work; index: number; l
         <span className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
           {t.portfolio.categories[work.category]} · {work.year}
           {work.clientName && <span className="text-faint">· {work.clientName}</span>}
-          {!work.real && <ExampleTag>{t.common.example}</ExampleTag>}
         </span>
       </div>
       <span className="hidden text-[13px] text-faint md:block">{work.role[lang]}</span>

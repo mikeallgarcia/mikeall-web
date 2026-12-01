@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Lock } from "lucide-react";
 import { getDict } from "@/lib/i18n";
 import { safeNext } from "@/lib/demo-gate";
+import { LogoStacked } from "@/components/wordmark";
 
 const input =
   "min-h-12 w-full rounded-xl border border-line-strong bg-surface-2 px-4 text-[15px] text-ink outline-none placeholder:text-faint focus:border-accent";
@@ -36,9 +37,7 @@ export default async function AccessPage({
 
       <main className="flex min-h-dvh flex-[1_1_420px] flex-col justify-center px-6 py-12 sm:px-12">
         <div className="mx-auto flex w-full max-w-sm flex-col gap-8">
-          <span className="font-display text-[26px] leading-none font-black tracking-[-0.02em] uppercase [font-stretch:75%]">
-            Mikeall<span className="text-accent-ink">.</span>García
-          </span>
+          <LogoStacked title="Mikeall García" className="h-32 self-start" />
           <div className="flex flex-col gap-2">
             <span className="inline-flex items-center gap-2 text-[12px] font-semibold tracking-[0.16em] text-accent-ink uppercase">
               <Lock size={13} aria-hidden />

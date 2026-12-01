@@ -28,7 +28,7 @@ export function SiteFooter({ lang, t }: { lang: Locale; t: Dict }) {
       </div>
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div className="flex flex-col gap-3">
-          <Wordmark className="text-[26px]" />
+          <Wordmark className="h-14" />
           <p className="max-w-xs text-[14px] text-muted">{t.footer.tagline}</p>
           <p className="text-[13px] text-faint">{site.city}</p>
         </div>

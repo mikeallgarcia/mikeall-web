@@ -7,6 +7,7 @@ import { appHref } from "@/config/urls";
 import { usePathname } from "next/navigation";
 import { href, stripLocale } from "@/lib/i18n/config";
 import { useI18n } from "./i18n-provider";
+import { CurrencySwitch } from "./currency-switch";
 import { LangSwitch } from "./lang-switch";
 import { ThemeToggle } from "./theme-toggle";
 import { cx } from "./ui";
@@ -79,7 +80,7 @@ export function SiteHeader() {
           className="mr-auto text-white"
           data-on-video={!scrolled}
         >
-          <Wordmark className={scrolled || open ? "text-ink" : "text-white"} />
+          <Wordmark className={cx("h-10 sm:h-11", scrolled || open ? "text-ink" : "text-white")} />
         </a>
         <nav aria-label={t.common.menu} className="hidden items-center gap-0.5 lg:flex">
           {SECTIONS.map((s) => (
@@ -105,6 +106,7 @@ export function SiteHeader() {
         </nav>
         <div className={cx("flex items-center gap-0.5", !scrolled && !open && "text-white [&_button]:text-white")}>
           <LangSwitch />
+          <CurrencySwitch />
           <ThemeToggle />
           <a
             href={appHref(lang, "/cuenta")}

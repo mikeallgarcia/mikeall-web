@@ -14,7 +14,10 @@ import {
 import { schedule } from "@/config/schedule";
 import { appHref } from "@/config/urls";
 import { clock, dayLabel, quoteSummary, quoteTitle } from "@/lib/quote-summary";
+import { DOP_PER_USD } from "@/config/currency";
+import { useCurrency, usePrice } from "./currency-switch";
 import { useI18n } from "./i18n-provider";
+import { Wordmark } from "./wordmark";
 
 /**
  * Cotizador de Mikeall García, a pantalla completa.
@@ -168,6 +171,7 @@ const COPY = {
       paying: "Procesando el pago…",
       booking: "Agendando…",
       secure: "Pago seguro con tarjeta. En el demo no se cobra nada.",
+      pesos: "En pesos a la tasa de referencia de RD${rate} por US$1. Se cobra en dólares: {usd}.",
       account: "Al pagar se crea tu cuenta con {email}.",
       taken: "Esa hora se acaba de ocupar. Elige otra.",
       error: "No se pudo completar. Inténtalo otra vez.",
@@ -273,6 +277,7 @@ const COPY = {
       paying: "Processing payment…",
       booking: "Booking…",
       secure: "Secure card payment. Nothing is charged in the demo.",
+      pesos: "In pesos at the reference rate of RD${rate} per US$1. Charged in dollars: {usd}.",
       account: "Paying creates your account with {email}.",
       taken: "That time was just taken. Pick another.",
       error: "It didn't go through. Please try again.",
@@ -328,7 +333,10 @@ export function QuoteFunnel() {
   const { lang } = useI18n();
   const c = COPY[lang];
   const L = lang === "en" ? "en-US" : "es-DO";
-  const money = useCallback(
+  const money = usePrice();
+  const cur = useCurrency();
+  /** Lo cobrado se muestra siempre en dólares, que es la moneda del cobro. */
+  const usd = useCallback(
     (cents: number) =>
       new Intl.NumberFormat(L, {
         style: "currency",
@@ -595,6 +603,11 @@ export function QuoteFunnel() {
               <span className="text-[12px] text-muted">
                 {totals.depositPercent >= 100 ? c.resumen.full : fill(c.resumen.deposit, { p: totals.depositPercent })}
               </span>
+              {cur === "DOP" && (
+                <span className="mt-2 text-[12px] leading-snug text-faint">
+                  {fill(c.resumen.pesos, { rate: DOP_PER_USD, usd: usd(totals.deposit) })}
+                </span>
+              )}
             </div>
           )}
         </>
@@ -669,9 +682,7 @@ export function QuoteFunnel() {
               <ArrowLeft size={17} aria-hidden />
             </button>
           ) : null}
-          <span className="font-display text-[17px] leading-none font-black tracking-[-0.02em] uppercase [font-stretch:75%]">
-            Mikeall<span className="text-accent-ink">.</span>García
-          </span>
+          <Wordmark title="Mikeall García" className="h-8" />
           <span className="hidden text-[13px] text-muted sm:inline">· {meeting ? c.meetingTitle : c.title}</span>
           <button
             type="button"
@@ -1352,7 +1363,7 @@ export function QuoteFunnel() {
             </p>
           ) : (
             <>
-              <p>{fill(c.done.paid, { amount: money(status.paid), number: status.number ?? "" })}</p>
+              <p>{fill(c.done.paid, { amount: usd(status.paid), number: status.number ?? "" })}</p>
               <p>{fill(c.done.account, { email: contact.email })}</p>
               {path === "master" && <p className="font-semibold text-ink">{c.done.upload}</p>}
             </>
