@@ -27,8 +27,8 @@ export default async function AccessPage({
         />
         <div className="absolute inset-0 bg-black/45" />
         <div className="absolute right-0 bottom-0 left-0 flex flex-col gap-3 p-12 text-white">
-          <span className="text-[12px] tracking-[0.18em] uppercase opacity-80">Punta Cana · República Dominicana</span>
-          <p className="max-w-md font-display text-[44px] leading-[0.95] font-black uppercase [font-stretch:75%]">
+          <span className="text-[12px] tracking-[0.18em] uppercase opacity-80">República Dominicana</span>
+          <p className="font-display text-[clamp(2rem,3.1vw,3rem)] leading-[0.95] font-black whitespace-nowrap uppercase [font-stretch:75%]">
             Música hecha para ti.
           </p>
         </div>

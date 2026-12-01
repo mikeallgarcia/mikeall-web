@@ -31,7 +31,7 @@ export const dynamic = "force-dynamic";
  */
 const COPY = {
   es: {
-    eyebrow: "Punta Cana · República Dominicana",
+    eyebrow: "República Dominicana",
     titleA: "Música para",
     words: ["tu boda", "tu marca", "tu evento", "tu historia", "tu disco"],
     lead: "Canciones a la medida, jingles, shows en vivo, mezcla, máster y sesiones de grabación. Eliges, ves el precio y pagas en minutos.",
@@ -93,7 +93,7 @@ const COPY = {
     example: "Ejemplo",
   },
   en: {
-    eyebrow: "Punta Cana · Dominican Republic",
+    eyebrow: "Dominican Republic",
     titleA: "Music for",
     words: ["your wedding", "your brand", "your event", "your story", "your record"],
     lead: "Custom songs, jingles, live shows, mixing, mastering and recording sessions. Pick, see the price and pay in minutes.",
