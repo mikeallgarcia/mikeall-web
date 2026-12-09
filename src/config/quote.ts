@@ -13,12 +13,12 @@ export type Choice = { key: string; label: Localized; text?: Localized; price: n
 export const quote = {
   /** Fotos de cada camino (tarjetas del primer paso y fondo del asistente). */
   images: {
-    song: "/images/evento-2787.jpg",
-    jingle: "/images/evento-2782.jpg",
-    live: "/images/evento-2793.jpg",
-    master: "/images/evento-2786.jpg",
-    session: "/images/evento-2773.jpg",
-    meeting: "/images/mikeall-hero.jpg",
+    song: "/images/fotos/cancion.jpg",
+    jingle: "/images/fotos/jingle.jpg",
+    live: "/images/fotos/en-vivo.jpg",
+    master: "/images/evento-2782.jpg",
+    session: "/images/fotos/sesion.jpg",
+    meeting: "/images/fotos/llamada.jpg",
   } as Record<QuotePath, string>,
 
   song: {

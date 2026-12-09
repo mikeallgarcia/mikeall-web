@@ -19,7 +19,7 @@ export default async function AccessPage({
     <div className="flex min-h-dvh flex-wrap bg-canvas">
       <aside className="relative hidden min-h-dvh flex-[1_1_520px] overflow-hidden lg:block">
         <Image
-          src="/images/mikeall-hero.jpg"
+          src="/images/fotos/retrato.jpg"
           alt="Mikeall García"
           fill
           priority

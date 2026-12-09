@@ -438,11 +438,11 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         <div className="grid overflow-hidden rounded-[2rem] border border-line bg-surface lg:grid-cols-[0.9fr_1.1fr]">
           <figure className="relative min-h-[420px]">
             <Image
-              src="/images/mikeall-hero.jpg"
+              src="/images/fotos/retrato.jpg"
               alt="Mikeall García"
               fill
               sizes="(min-width: 1024px) 45vw, 100vw"
-              className="object-cover object-[60%_25%]"
+              className="object-cover object-[50%_30%]"
             />
           </figure>
           <div className="flex flex-col gap-5 p-6 sm:p-10 lg:p-14">
