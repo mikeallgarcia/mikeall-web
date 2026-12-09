@@ -81,6 +81,13 @@ const body = z.object({
     phone: z.string().trim().max(40).optional(),
   }),
   lang: z.enum(["es", "en"]).default("es"),
+  method: z.enum(["card", "transfer"]).default("card"),
+  /** Foto del comprobante, ya reducida en el navegador. */
+  receipt: z
+    .string()
+    .regex(/^data:image\/(jpeg|png|webp);base64,/)
+    .max(1_500_000)
+    .optional(),
   website: z.string().max(0).optional(), // honeypot
 });
 
@@ -95,7 +102,9 @@ const TURNAROUND: Record<string, number> = { song: 21, jingle: 10, master: 5 };
 export async function POST(request: NextRequest) {
   const parsed = body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return bad("invalid");
-  const { contact, lang } = parsed.data;
+  const { contact, lang, method, receipt } = parsed.data;
+  const transfer = method === "transfer" && parsed.data.selection.path !== "meeting";
+  if (transfer && !receipt) return bad("receipt");
   const sel = { hours: 1, songs: 1, ...parsed.data.selection } as QuoteSelection;
   const s = store();
   const now = new Date().toISOString();
@@ -114,7 +123,8 @@ export async function POST(request: NextRequest) {
       clientName: contact.name,
       startsAt,
       minutes,
-      status: "confirmed",
+      // Con transferencia la hora queda apartada hasta que Mikeall confirma el pago.
+      status: transfer ? "held" : "confirmed",
       notes:
         sel.path === "meeting"
           ? quoteSummary(sel, lang)[0][1]
@@ -136,13 +146,15 @@ export async function POST(request: NextRequest) {
   let orderNumber: string | null = null;
 
   if (sel.path !== "meeting") {
-    const pay = await mockPaymentProvider.createCheckout({
-      orderId: "nuevo",
-      kind: totals.depositPercent >= 100 ? "full" : "deposit",
-      amount: totals.deposit,
-      currency: "USD",
-      description: quoteTitle(sel, lang),
-    });
+    const pay = transfer
+      ? { ok: true as const }
+      : await mockPaymentProvider.createCheckout({
+          orderId: "nuevo",
+          kind: totals.depositPercent >= 100 ? "full" : "deposit",
+          amount: totals.deposit,
+          currency: "USD",
+          description: quoteTitle(sel, lang),
+        });
     if (!pay.ok) return bad("payment", 402);
 
     const id = newId("or");
@@ -156,9 +168,9 @@ export async function POST(request: NextRequest) {
       clientId: client.id,
       title: quoteTitle(sel, lang),
       total: totals.total,
-      depositPaid: totals.deposit,
-      paid: totals.deposit,
-      status: "in_progress",
+      depositPaid: transfer ? 0 : totals.deposit,
+      paid: transfer ? 0 : totals.deposit,
+      status: transfer ? "awaiting_deposit" : "in_progress",
       dueAt: booking ? booking.startsAt : days ? new Date(Date.now() + days * 86400_000).toISOString() : null,
       createdAt: now,
       summary: [
@@ -175,8 +187,10 @@ export async function POST(request: NextRequest) {
       clientName: client.name,
       kind: totals.depositPercent >= 100 ? "full" : "deposit",
       amount: totals.deposit,
-      provider: "mock",
-      status: "succeeded",
+      provider: transfer ? "transfer" : "mock",
+      status: transfer ? "pending" : "succeeded",
+      method: transfer ? "transfer" : "card",
+      ...(transfer ? { receipt } : {}),
       createdAt: now,
     });
     if (booking) booking.orderId = id;
@@ -192,6 +206,7 @@ export async function POST(request: NextRequest) {
     ok: true,
     orderNumber,
     clientId: client.id,
+    method: transfer ? "transfer" : "card",
     paid: totals.deposit,
     total: totals.total,
   });

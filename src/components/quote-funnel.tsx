@@ -1,7 +1,21 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, ChevronUp, Loader2, Lock, Minus, Plus, X } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  ChevronUp,
+  Copy,
+  CreditCard,
+  Landmark,
+  Loader2,
+  Lock,
+  Minus,
+  Plus,
+  Upload,
+  X,
+} from "lucide-react";
 import {
   fromPrice,
   quote,
@@ -14,7 +28,9 @@ import {
 import { schedule } from "@/config/schedule";
 import { appHref } from "@/config/urls";
 import { clock, dayLabel, quoteSummary, quoteTitle } from "@/lib/quote-summary";
-import { DOP_PER_USD } from "@/config/currency";
+import { DOP_PER_USD, toPesos } from "@/config/currency";
+import { bankAccounts, receiptUpload } from "@/config/payments";
+import { shrinkReceipt } from "@/lib/receipt-image";
 import { CurrencyToggle, useCurrency, usePrice } from "./currency-switch";
 import { useI18n } from "./i18n-provider";
 import { Wordmark } from "./wordmark";
@@ -175,6 +191,29 @@ const COPY = {
       account: "Al pagar se crea tu cuenta con {email}.",
       taken: "Esa hora se acaba de ocupar. Elige otra.",
       error: "No se pudo completar. Inténtalo otra vez.",
+      method: "¿Cómo vas a pagar?",
+      card: "Tarjeta",
+      cardHint: "Pago en línea al momento.",
+      transfer: "Transferencia",
+      transferHint: "Transfieres y subes el comprobante.",
+      transferTo: "Transfiere {amount} a una de estas cuentas:",
+      orPesos: "o {pesos} a la cuenta en pesos",
+      bank: "Banco",
+      accountType: "Tipo",
+      accountNumber: "Número",
+      holder: "Titular",
+      taxId: "Cédula o RNC",
+      copy: "Copiar número",
+      copied: "Copiado",
+      upload: "Sube la foto del comprobante",
+      uploadHint: "JPG o PNG. Una captura de la app del banco sirve.",
+      change: "Cambiar",
+      reading: "Preparando la imagen…",
+      uploadError: "No pudimos leer esa imagen. Prueba con otra.",
+      send: "Enviar comprobante",
+      sending: "Enviando…",
+      transferNote: "Mikeall revisa el comprobante y te confirma por correo.",
+      needReceipt: "Sube el comprobante para continuar.",
     },
     receipt: {
       title: "Tu pedido",
@@ -186,6 +225,8 @@ const COPY = {
       eyebrow: "Listo",
       title: "¡Gracias, {name}!",
       paid: "Pagaste {amount}. Tu pedido {number} ya le llegó a Mikeall.",
+      transfer:
+        "Recibimos tu comprobante por {amount}. Mikeall lo revisa y te confirma por correo. Tu pedido es el {number}.",
       account: "Creamos tu cuenta con {email}. En la vida real te llega un correo para entrar.",
       meeting: "Tu llamada quedó para el {date} a las {time}. Te llega la invitación a {email}.",
       upload: "Siguiente paso: sube tus archivos desde tu cuenta.",
@@ -281,12 +322,36 @@ const COPY = {
       account: "Paying creates your account with {email}.",
       taken: "That time was just taken. Pick another.",
       error: "It didn't go through. Please try again.",
+      method: "How will you pay?",
+      card: "Card",
+      cardHint: "Pay online right away.",
+      transfer: "Bank transfer",
+      transferHint: "Transfer and upload the receipt.",
+      transferTo: "Transfer {amount} to one of these accounts:",
+      orPesos: "or {pesos} to the peso account",
+      bank: "Bank",
+      accountType: "Type",
+      accountNumber: "Number",
+      holder: "Holder",
+      taxId: "ID or tax number",
+      copy: "Copy number",
+      copied: "Copied",
+      upload: "Upload a photo of the receipt",
+      uploadHint: "JPG or PNG. A screenshot from your bank app works.",
+      change: "Change",
+      reading: "Preparing the image…",
+      uploadError: "We couldn't read that image. Try another one.",
+      send: "Send receipt",
+      sending: "Sending…",
+      transferNote: "Mikeall checks the receipt and confirms by email.",
+      needReceipt: "Upload the receipt to continue.",
     },
     receipt: { title: "Your order", empty: "What you pick shows up here.", see: "See order", meeting: "30-min call" },
     done: {
       eyebrow: "Done",
       title: "Thank you, {name}!",
       paid: "You paid {amount}. Your order {number} is already with Mikeall.",
+      transfer: "We got your receipt for {amount}. Mikeall checks it and confirms by email. Your order is {number}.",
       account: "We created your account with {email}. In real life you get an email to sign in.",
       meeting: "Your call is on {date} at {time}. The invite goes to {email}.",
       upload: "Next step: upload your files from your account.",
@@ -327,7 +392,7 @@ type Status =
   | { kind: "idle" }
   | { kind: "busy" }
   | { kind: "error"; text: string }
-  | { kind: "done"; number: string | null; paid: number };
+  | { kind: "done"; number: string | null; paid: number; transfer: boolean };
 
 export function QuoteFunnel() {
   const { lang } = useI18n();
@@ -355,6 +420,10 @@ export function QuoteFunnel() {
   const [taken, setTaken] = useState<[number, number][] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [method, setMethod] = useState<"card" | "transfer">("card");
+  const [receiptImg, setReceiptImg] = useState<string | null>(null);
+  const [receiptState, setReceiptState] = useState<"idle" | "reading" | "error">("idle");
+  const [copied, setCopied] = useState<string | null>(null);
   const [hover, setHover] = useState<QuotePath>("song");
   const [sheet, setSheet] = useState(false);
   const [dir, setDir] = useState<1 | -1>(1);
@@ -383,6 +452,9 @@ export function QuoteFunnel() {
     setPath(null);
     setIndex(0);
     setStatus({ kind: "idle" });
+    setMethod("card");
+    setReceiptImg(null);
+    setReceiptState("idle");
   };
 
   // Abrir con #cotizar, #cotizar/<servicio> o #agendar. El enlace se limpia para poder volver a usarlo.
@@ -478,8 +550,14 @@ export function QuoteFunnel() {
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email.trim());
   const nameOk = contact.name.trim().length >= 2;
 
+  const transferPay = method === "transfer" && path !== "meeting";
+
   async function submit() {
     if (!path) return;
+    if (transferPay && !receiptImg) {
+      setStatus({ kind: "error", text: c.resumen.needReceipt });
+      return;
+    }
     setStatus({ kind: "busy" });
     try {
       const res = await fetch("/api/demo/checkout", {
@@ -489,6 +567,8 @@ export function QuoteFunnel() {
           lang,
           contact: { name: contact.name, email: contact.email, phone: contact.phone || undefined },
           website: contact.website || undefined,
+          method: transferPay ? "transfer" : "card",
+          receipt: transferPay ? (receiptImg ?? undefined) : undefined,
           selection: { ...sel, path, titles: path === "master" ? (sel.titles ?? []).slice(0, sel.songs) : undefined },
         }),
       });
@@ -498,7 +578,7 @@ export function QuoteFunnel() {
         return;
       }
       setSheet(false);
-      setStatus({ kind: "done", number: j.orderNumber ?? null, paid: j.paid ?? 0 });
+      setStatus({ kind: "done", number: j.orderNumber ?? null, paid: j.paid ?? 0, transfer: transferPay });
     } catch {
       setStatus({ kind: "error", text: c.resumen.error });
     }
@@ -528,7 +608,26 @@ export function QuoteFunnel() {
     }
     go();
   };
-  const payLabel = meeting ? c.resumen.book : totals ? fill(c.resumen.pay, { amount: money(totals.deposit) }) : "";
+  const payLabel = meeting
+    ? c.resumen.book
+    : transferPay
+      ? c.resumen.send
+      : totals
+        ? fill(c.resumen.pay, { amount: money(totals.deposit) })
+        : "";
+  const payBlocked = status.kind === "busy" || (transferPay && !receiptImg);
+
+  async function pickReceipt(file: File | undefined) {
+    if (!file) return;
+    setReceiptState("reading");
+    try {
+      setReceiptImg(await shrinkReceipt(file));
+      setReceiptState("idle");
+      if (status.kind === "error") setStatus({ kind: "idle" });
+    } catch {
+      setReceiptState("error");
+    }
+  }
 
   const extrasList =
     step === "opciones"
@@ -618,13 +717,13 @@ export function QuoteFunnel() {
           <button
             type="button"
             onClick={submit}
-            disabled={status.kind === "busy"}
+            disabled={payBlocked}
             className="inline-flex min-h-13 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-accent px-5 font-display text-[15px] font-bold text-on-accent transition hover:bg-accent-soft disabled:opacity-70"
           >
             {status.kind === "busy" ? (
               <>
                 <Loader2 size={17} className="animate-spin" aria-hidden />{" "}
-                {meeting ? c.resumen.booking : c.resumen.paying}
+                {meeting ? c.resumen.booking : transferPay ? c.resumen.sending : c.resumen.paying}
               </>
             ) : (
               <>
@@ -639,7 +738,7 @@ export function QuoteFunnel() {
           )}
           {!meeting && (
             <span className="flex items-center justify-center gap-1.5 text-[12px] text-muted">
-              <Lock size={12} aria-hidden /> {c.resumen.secure}
+              <Lock size={12} aria-hidden /> {transferPay ? c.resumen.transferNote : c.resumen.secure}
             </span>
           )}
         </div>
@@ -1223,6 +1322,7 @@ export function QuoteFunnel() {
                       {!meeting && (
                         <p className="text-[12.5px] text-muted">{fill(c.resumen.account, { email: contact.email })}</p>
                       )}
+                      {!meeting && totals && renderMethod(totals.deposit)}
                     </div>
                   </>
                 )}
@@ -1300,7 +1400,7 @@ export function QuoteFunnel() {
               <button
                 type="button"
                 onClick={submit}
-                disabled={status.kind === "busy"}
+                disabled={payBlocked}
                 className="ml-auto inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-accent px-5 font-display text-[15px] font-bold text-on-accent disabled:opacity-70"
               >
                 {status.kind === "busy" ? <Loader2 size={17} className="animate-spin" aria-hidden /> : null}
@@ -1347,6 +1447,148 @@ export function QuoteFunnel() {
     </div>
   );
 
+  function renderMethod(amount: number) {
+    return (
+      <fieldset className="flex flex-col gap-4 border-t border-line pt-5">
+        <legend className="mb-3 text-[11px] font-bold tracking-[0.16em] text-faint uppercase">
+          {c.resumen.method}
+        </legend>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {(
+            [
+              ["card", CreditCard, c.resumen.card, c.resumen.cardHint],
+              ["transfer", Landmark, c.resumen.transfer, c.resumen.transferHint],
+            ] as const
+          ).map(([value, Icon, label, hint]) => (
+            <label
+              key={value}
+              className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition ${
+                method === value ? "border-accent bg-accent-tint" : "border-line hover:border-line-strong"
+              }`}
+            >
+              <input
+                type="radio"
+                name="mg-pay-method"
+                value={value}
+                checked={method === value}
+                onChange={() => {
+                  setMethod(value);
+                  if (status.kind === "error") setStatus({ kind: "idle" });
+                }}
+                className="sr-only"
+              />
+              <span
+                className={`flex h-10 w-10 flex-none items-center justify-center rounded-full ${
+                  method === value ? "bg-accent text-on-accent" : "bg-surface-2 text-muted"
+                }`}
+              >
+                <Icon size={18} aria-hidden />
+              </span>
+              <span className="flex flex-col gap-0.5">
+                <span className="font-display text-[16px] font-bold">{label}</span>
+                <span className="text-[13px] text-muted">{hint}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+
+        {method === "transfer" && (
+          <div className="mg-track-in flex flex-col gap-4">
+            <p className="text-[14px] text-soft">
+              {fill(c.resumen.transferTo, { amount: usd(amount) })}{" "}
+              <span className="text-muted">
+                ({fill(c.resumen.orPesos, { pesos: `RD$${toPesos(amount).toLocaleString(L)}` })})
+              </span>
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {bankAccounts.map((a) => (
+                <div
+                  key={a.number}
+                  className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4 text-[13px]"
+                >
+                  <span className="text-[11px] font-bold tracking-[0.16em] text-accent-ink uppercase">
+                    {a.currency === "USD" ? "US$" : "RD$"} · {a.type[lang]}
+                  </span>
+                  <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+                    <dt className="text-muted">{c.resumen.bank}</dt>
+                    <dd className="font-semibold">{a.bank}</dd>
+                    <dt className="text-muted">{c.resumen.accountNumber}</dt>
+                    <dd className="flex items-center gap-2 font-semibold tabular-nums">
+                      {a.number}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void navigator.clipboard?.writeText(a.number);
+                          setCopied(a.number);
+                          setTimeout(() => setCopied((v) => (v === a.number ? null : v)), 1600);
+                        }}
+                        aria-label={c.resumen.copy}
+                        title={c.resumen.copy}
+                        className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full px-2 text-[11px] font-semibold text-muted hover:bg-surface-2 hover:text-ink"
+                      >
+                        {copied === a.number ? <Check size={13} aria-hidden /> : <Copy size={13} aria-hidden />}
+                        {copied === a.number ? c.resumen.copied : null}
+                      </button>
+                    </dd>
+                    <dt className="text-muted">{c.resumen.holder}</dt>
+                    <dd className="font-semibold">{a.holder}</dd>
+                    <dt className="text-muted">{c.resumen.taxId}</dt>
+                    <dd className="font-semibold tabular-nums">{a.taxId}</dd>
+                  </dl>
+                </div>
+              ))}
+            </div>
+
+            <label
+              className={`flex cursor-pointer items-center gap-4 rounded-2xl border border-dashed p-4 transition ${
+                receiptImg ? "border-good bg-good-bg" : "border-line-strong hover:border-ink"
+              }`}
+            >
+              <input
+                type="file"
+                accept={receiptUpload.accept}
+                className="sr-only"
+                onChange={(e) => void pickReceipt(e.target.files?.[0])}
+              />
+              {receiptImg ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={receiptImg} alt="" className="h-16 w-16 flex-none rounded-xl object-cover" />
+              ) : (
+                <span className="flex h-16 w-16 flex-none items-center justify-center rounded-xl bg-surface-2 text-muted">
+                  {receiptState === "reading" ? (
+                    <Loader2 size={22} className="animate-spin" aria-hidden />
+                  ) : (
+                    <Upload size={22} aria-hidden />
+                  )}
+                </span>
+              )}
+              <span className="flex flex-col gap-0.5">
+                <span className="font-display text-[15px] font-bold">
+                  {receiptImg ? (
+                    <span className="inline-flex items-center gap-1.5 text-good">
+                      <Check size={15} aria-hidden /> {c.resumen.upload}
+                    </span>
+                  ) : receiptState === "reading" ? (
+                    c.resumen.reading
+                  ) : (
+                    c.resumen.upload
+                  )}
+                </span>
+                <span className={`text-[12.5px] ${receiptState === "error" ? "text-bad" : "text-muted"}`}>
+                  {receiptState === "error"
+                    ? c.resumen.uploadError
+                    : receiptImg
+                      ? c.resumen.change
+                      : c.resumen.uploadHint}
+                </span>
+              </span>
+            </label>
+          </div>
+        )}
+      </fieldset>
+    );
+  }
+
   function renderDone() {
     if (status.kind !== "done" || !path) return null;
     return (
@@ -1364,7 +1606,12 @@ export function QuoteFunnel() {
             </p>
           ) : (
             <>
-              <p>{fill(c.done.paid, { amount: usd(status.paid), number: status.number ?? "" })}</p>
+              <p>
+                {fill(status.transfer ? c.done.transfer : c.done.paid, {
+                  amount: usd(status.paid),
+                  number: status.number ?? "",
+                })}
+              </p>
               <p>{fill(c.done.account, { email: contact.email })}</p>
               {path === "master" && <p className="font-semibold text-ink">{c.done.upload}</p>}
             </>

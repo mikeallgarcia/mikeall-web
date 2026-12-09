@@ -55,8 +55,10 @@ export type StorePayment = {
   clientName: string;
   kind: "deposit" | "balance" | "full";
   amount: number;
-  provider: "mock";
-  status: "succeeded";
+  provider: "mock" | "transfer";
+  status: "succeeded" | "pending" | "rejected";
+  method: "card" | "transfer";
+  receipt?: string;
   createdAt: string;
 };
 
