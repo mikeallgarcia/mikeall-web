@@ -113,7 +113,7 @@ function seed(): Store {
       b("bk2", "meeting", "Paola Castillo", 0, 14.5, 30, "Canción para los 15 de Camila"),
       b("bk3", "session", "Kelvin Ureña", 0, 16, 180, "Guitarras y coros", "c6"),
       b("bk4", "meeting", "Hotel Playa Coral", 1, 10, 30, "Jingle para la temporada alta", "c2"),
-      b("bk5", "session", "Laura Méndez", 2, 15, 120, "Voces, tema propio", "c1"),
+      b("bk5", "session", "Enmanuel Méndez", 2, 15, 120, "Voces, tema propio", "c1"),
       b("bk6", "live", "Rosa y Daniel", 4, 19, 180, "Boda en Casa de Campo", "c5"),
       b("bk7", "block", "Bloqueado", 3, 12, 120, "Ensayo con la banda"),
       b("bk8", "session", "Andrés Polanco", 5, 13, 240, "Podcast, 2 episodios", "c3"),
