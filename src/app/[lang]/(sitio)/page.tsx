@@ -19,6 +19,7 @@ import { store } from "@/lib/demo-store";
 import { pageI18n } from "@/lib/i18n/server";
 import { price } from "@/lib/format";
 import { getCurrency } from "@/lib/currency-server";
+import { LiveVideo } from "@/components/live-video";
 import { HeroVideo, RotatingWord } from "@/components/hero-video";
 import { WorkRow } from "@/components/work-row";
 
@@ -331,15 +332,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       {/* En vivo */}
       <section id="en-vivo" className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:py-32">
         <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:items-center">
-          <video
-            src="/video/en-vivo.mp4"
-            poster="/images/en-vivo-poster.jpg"
-            controls
-            playsInline
-            preload="none"
-            className="aspect-video w-full rounded-3xl bg-black object-cover"
-            aria-label={c.liveTitle}
-          />
+          <LiveVideo />
           <div className="flex flex-col gap-4">
             <Eyebrow>{c.liveEyebrow}</Eyebrow>
             <Title>{c.liveTitle}</Title>
