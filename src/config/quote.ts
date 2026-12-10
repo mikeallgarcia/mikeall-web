@@ -9,6 +9,8 @@ import type { Localized } from "@/lib/types";
 export type QuotePath = "song" | "jingle" | "live" | "master" | "session" | "meeting";
 
 export type Choice = { key: string; label: Localized; text?: Localized; price: number };
+/** Zona del evento: el cargo de traslado se suma una vez, o por cada músico si es fuera del país. */
+export type Zone = Choice & { perMusician?: boolean; askCountry?: boolean };
 
 export const quote = {
   /** Fotos de cada camino (tarjetas del primer paso y fondo del asistente). */
@@ -62,7 +64,10 @@ export const quote = {
       {
         key: "vivo",
         label: { es: "Mikeall la canta en vivo", en: "Mikeall sings it live" },
-        text: { es: "En tu evento en Punta Cana.", en: "At your event in Punta Cana." },
+        text: {
+          es: "En tu evento. Fuera de Santo Domingo se suma el traslado.",
+          en: "At your event. Travel is added outside Santo Domingo.",
+        },
         price: 25000,
       },
     ] as Choice[],
@@ -142,20 +147,55 @@ export const quote = {
         label: { es: "Mikeall solo", en: "Mikeall solo" },
         text: { es: "Voz con piano o guitarra", en: "Vocals with piano or guitar" },
         price: 25000,
+        musicians: 1,
       },
       {
         key: "duo",
         label: { es: "Dúo", en: "Duo" },
         text: { es: "Voz y un músico", en: "Vocals and one musician" },
         price: 40000,
+        musicians: 2,
       },
       {
         key: "banda",
         label: { es: "Banda completa", en: "Full band" },
         text: { es: "Voz, bajo, batería y teclados", en: "Vocals, bass, drums and keys" },
         price: 90000,
+        musicians: 4,
       },
-    ] as Choice[],
+    ] as (Choice & { musicians: number })[],
+    /**
+     * Dónde es el evento. Mikeall tiene base en Santo Domingo y toca en todo el país y fuera.
+     * Demo: montos de ejemplo; los define Mikeall en Servicios y precios.
+     */
+    zones: [
+      {
+        key: "local",
+        label: { es: "Santo Domingo y alrededores", en: "Santo Domingo area" },
+        text: { es: "Sin cargo de traslado", en: "No travel fee" },
+        price: 0,
+      },
+      {
+        key: "interior",
+        label: { es: "Interior del país", en: "Elsewhere in the Dominican Republic" },
+        text: {
+          es: "Santiago, Punta Cana, Samaná, Puerto Plata… Traslado del equipo.",
+          en: "Santiago, Punta Cana, Samaná, Puerto Plata… Gear and travel.",
+        },
+        price: 15000,
+      },
+      {
+        key: "internacional",
+        label: { es: "Fuera de República Dominicana", en: "Outside the Dominican Republic" },
+        text: {
+          es: "Pasaje, estadía y comidas de cada músico.",
+          en: "Flights, lodging and meals for each musician.",
+        },
+        price: 50000,
+        perMusician: true,
+        askCountry: true,
+      },
+    ] as Zone[],
     eventTypes: [
       { key: "boda", label: { es: "Boda", en: "Wedding" }, price: 0 },
       { key: "corporativo", label: { es: "Corporativo", en: "Corporate" }, price: 0 },
@@ -174,12 +214,6 @@ export const quote = {
         key: "luces",
         label: { es: "Iluminación", en: "Lighting" },
         text: { es: "Luces de tarima", en: "Stage lights" },
-        price: 15000,
-      },
-      {
-        key: "traslado",
-        label: { es: "Fuera de Punta Cana", en: "Outside Punta Cana" },
-        text: { es: "Traslado del equipo", en: "Travel and gear" },
         price: 15000,
       },
     ] as Choice[],
@@ -232,7 +266,7 @@ export const quote = {
   meeting: {
     minutes: 30,
     daysAhead: 14,
-    /** Horario de llamadas de Mikeall (hora de Punta Cana). */
+    /** Horario de llamadas de Mikeall (hora de República Dominicana). */
     hours: { open: 10, close: 18 },
     topics: [
       { key: "cancion", label: { es: "Una canción a la medida", en: "A custom song" }, price: 0 },
@@ -253,6 +287,7 @@ export type QuoteSelection = {
   license?: string;
   format?: string;
   eventType?: string;
+  zone?: string;
   extras: string[];
   hours: number;
   songs: number;
@@ -263,7 +298,15 @@ export type QuoteSelection = {
   details: Record<string, string>;
 };
 
-const pick = (list: readonly Choice[], key?: string) => list.find((c) => c.key === key);
+const pick = <T extends Choice>(list: readonly T[], key?: string) => list.find((c) => c.key === key);
+
+/** Cargo de traslado del show según la zona y cuántos músicos viajan. */
+export function travelFee(sel: Pick<QuoteSelection, "zone" | "format">) {
+  const zone = pick(quote.live.zones, sel.zone);
+  if (!zone) return 0;
+  const musicians = pick(quote.live.formats, sel.format)?.musicians ?? 1;
+  return zone.perMusician ? zone.price * musicians : zone.price;
+}
 const sumExtras = (list: readonly Choice[], keys: string[]) =>
   list.filter((c) => keys.includes(c.key)).reduce((s, c) => s + c.price, 0);
 
@@ -289,7 +332,8 @@ export function quoteTotal(sel: QuoteSelection) {
     case "live":
       total =
         (pick(quote.live.formats, sel.format)?.price ?? 0) * Math.max(1, sel.hours) +
-        sumExtras(quote.live.extras, sel.extras);
+        sumExtras(quote.live.extras, sel.extras) +
+        travelFee(sel);
       depositPercent = quote.live.depositPercent;
       break;
     case "master":
@@ -365,6 +409,15 @@ export function quoteLines(sel: QuoteSelection): QuoteLine[] {
     case "live":
       add(pick(quote.live.formats, sel.format), h, hours);
       extras(quote.live.extras);
+      {
+        const zone = pick(quote.live.zones, sel.zone);
+        const fee = travelFee(sel);
+        if (zone && fee)
+          lines.push({
+            label: { es: `Traslado · ${zone.label.es}`, en: `Travel · ${zone.label.en}` },
+            amount: fee,
+          });
+      }
       break;
     case "master": {
       const n = Math.max(1, sel.songs);

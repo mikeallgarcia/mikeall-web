@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * Horas ocupadas de un día en la agenda de Mikeall (sesiones, reuniones, shows y bloqueos), en horas locales
- * de Punta Cana (UTC-4). Solo dice qué está ocupado: nunca de quién es.
+ * de República Dominicana (UTC-4). Solo dice qué está ocupado: nunca de quién es.
  */
 export async function GET(request: NextRequest) {
   const day = request.nextUrl.searchParams.get("dia") ?? "";

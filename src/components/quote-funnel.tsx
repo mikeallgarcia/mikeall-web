@@ -56,6 +56,7 @@ type Step =
   | "cantidad"
   | "nombres"
   | "tema"
+  | "lugar"
   | "dia"
   | "horas"
   | "hora"
@@ -75,7 +76,7 @@ const HASH_PATH: Record<string, QuotePath> = {
 const STEPS: Record<QuotePath, Step[]> = {
   song: ["que", "ocasion", "genero", "extras", "detalles", "datos", "resumen"],
   jingle: ["que", "duracion", "licencia", "extras", "detalles", "datos", "resumen"],
-  live: ["que", "formato", "evento", "dia", "horas", "hora", "extras", "detalles", "datos", "resumen"],
+  live: ["que", "formato", "evento", "lugar", "dia", "horas", "hora", "extras", "detalles", "datos", "resumen"],
   master: ["que", "opciones", "cantidad", "nombres", "datos", "resumen"],
   session: ["que", "dia", "horas", "hora", "extras", "detalles", "datos", "resumen"],
   meeting: ["que", "tema", "dia", "hora", "datos", "resumen"],
@@ -92,6 +93,7 @@ const STEP_NAME: Record<Step, { es: string; en: string }> = {
   licencia: { es: "Licencia", en: "License" },
   formato: { es: "Formato", en: "Format" },
   evento: { es: "Evento", en: "Event" },
+  lugar: { es: "Lugar", en: "Place" },
   opciones: { es: "Trabajo", en: "Work" },
   cantidad: { es: "Canciones", en: "Songs" },
   nombres: { es: "Títulos", en: "Titles" },
@@ -130,6 +132,12 @@ const COPY = {
     licencia: { q: "¿Dónde va a sonar?", hint: "La licencia de uso queda escrita en tu pedido." },
     formato: { q: "¿Qué formato quieres?", per: "/ hora" },
     evento: { q: "¿Qué tipo de evento es?" },
+    lugar: {
+      q: "¿Dónde es el evento?",
+      hint: "Mikeall sale desde Santo Domingo y toca en todo el país y fuera.",
+      free: "Sin cargo",
+      perMusician: "por músico",
+    },
     opciones: { q: "¿Qué le hacemos a tu música?", hint: "Puedes elegir varias.", per: "/ canción" },
     cantidad: { q: "¿Cuántas canciones?", hint: "Después subes los archivos de cada una desde tu cuenta." },
     nombres: { q: "¿Cómo se llaman?", hint: "Así sabemos cuál es cuál.", ph: "Canción {n}" },
@@ -159,6 +167,8 @@ const COPY = {
       brief: "Mensaje y tono",
       briefPh: "Ej.: alegre, tropical, que diga el nombre dos veces",
       city: "Ciudad",
+      country: "País",
+      countryPh: "Ej.: Puerto Rico",
       venue: "Lugar (opcional)",
       what: "¿Qué vamos a grabar?",
       whatPh: "Ej.: voces de un tema propio",
@@ -261,6 +271,12 @@ const COPY = {
     licencia: { q: "Where will it play?", hint: "The usage license is written in your order." },
     formato: { q: "Which format?", per: "/ hour" },
     evento: { q: "What kind of event?" },
+    lugar: {
+      q: "Where is the event?",
+      hint: "Mikeall travels from Santo Domingo and plays all over the country and abroad.",
+      free: "No fee",
+      perMusician: "per musician",
+    },
     opciones: { q: "What should we do to your music?", hint: "You can pick more than one.", per: "/ song" },
     cantidad: { q: "How many songs?", hint: "You'll upload the files for each one from your account." },
     nombres: { q: "What are they called?", hint: "So we know which is which.", ph: "Song {n}" },
@@ -290,6 +306,8 @@ const COPY = {
       brief: "Message and tone",
       briefPh: "E.g.: upbeat, tropical, says the name twice",
       city: "City",
+      country: "Country",
+      countryPh: "E.g.: Puerto Rico",
       venue: "Venue (optional)",
       what: "What are we recording?",
       whatPh: "E.g.: vocals for my own song",
@@ -364,7 +382,7 @@ const COPY = {
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""));
 const two = (n: number) => String(n).padStart(2, "0");
 
-/** Fecha y hora de ahora en Punta Cana. */
+/** Fecha y hora de ahora en República Dominicana. */
 function nowDR() {
   const p = Object.fromEntries(
     new Intl.DateTimeFormat("en-CA", {
@@ -589,6 +607,8 @@ export function QuoteFunnel() {
   const done = status.kind === "done";
   const meeting = path === "meeting";
   const multi = step === "extras" || step === "opciones";
+  /** El evento es fuera del país: se piden país y ciudad. */
+  const abroad = Boolean(quote.live.zones.find((z) => z.key === sel.zone)?.askCountry);
   const detailsOk =
     step !== "detalles" ||
     (path === "song"
@@ -596,7 +616,7 @@ export function QuoteFunnel() {
       : path === "jingle"
         ? Boolean(sel.details.brand?.trim())
         : path === "live"
-          ? Boolean(sel.details.city?.trim())
+          ? Boolean(sel.details.city?.trim()) && (!abroad || Boolean(sel.details.country?.trim()))
           : true);
   const datosOk = step !== "datos" || (nameOk && emailOk);
   const needsContinue = ["extras", "opciones", "horas", "cantidad", "nombres", "detalles", "datos"].includes(step);
@@ -951,6 +971,25 @@ export function QuoteFunnel() {
                     />
                   </>
                 )}
+                {step === "lugar" && (
+                  <>
+                    <Question eyebrow={eyebrow} title={c.lugar.q} hint={c.lugar.hint} />
+                    <Choices
+                      lang={lang}
+                      list={quote.live.zones}
+                      value={sel.zone}
+                      onPick={(k) => {
+                        update({ zone: k });
+                        go();
+                      }}
+                      price={(x) => {
+                        const z = quote.live.zones.find((zone) => zone.key === x.key);
+                        if (!z || z.price === 0) return c.lugar.free;
+                        return z.perMusician ? `+ ${money(z.price)} ${c.lugar.perMusician}` : `+ ${money(z.price)}`;
+                      }}
+                    />
+                  </>
+                )}
                 {step === "tema" && (
                   <>
                     <Question eyebrow={eyebrow} title={c.tema.q} hint={c.tema.hint} />
@@ -1221,12 +1260,21 @@ export function QuoteFunnel() {
                       )}
                       {path === "live" && (
                         <>
+                          {abroad && (
+                            <Field
+                              label={c.detalles.country}
+                              value={sel.details.country ?? ""}
+                              onChange={(v) => details("country", v)}
+                              placeholder={c.detalles.countryPh}
+                              autoFocus
+                            />
+                          )}
                           <Field
                             label={c.detalles.city}
                             value={sel.details.city ?? ""}
                             onChange={(v) => details("city", v)}
-                            placeholder="Punta Cana"
-                            autoFocus
+                            placeholder={abroad ? "San Juan" : sel.zone === "interior" ? "Santiago" : "Santo Domingo"}
+                            autoFocus={!abroad}
                           />
                           <Field
                             label={c.detalles.venue}

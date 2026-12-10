@@ -23,6 +23,7 @@ const L = {
     license: "Licencia",
     format: "Formato",
     event: "Evento",
+    place: "Lugar",
     date: "Fecha",
     time: "Hora",
     hours: "Horas",
@@ -51,6 +52,7 @@ const L = {
     license: "License",
     format: "Format",
     event: "Event",
+    place: "Place",
     date: "Date",
     time: "Time",
     hours: "Hours",
@@ -122,6 +124,12 @@ export function quoteSummary(sel: QuoteSelection, lang: Locale): [string, string
       return [
         [t.format, name(quote.live.formats, sel.format, lang)],
         [t.event, name(quote.live.eventTypes, sel.eventType, lang)],
+        [
+          t.place,
+          [name(quote.live.zones, sel.zone, lang), sel.details.city, sel.details.country]
+            .filter((x) => x?.trim())
+            .join(" · "),
+        ],
         ...when(),
         [t.hours, `${sel.hours} ${sel.hours === 1 ? t.hour : t.hoursWord}`],
         [t.extras, names(quote.live.extras, sel.extras, lang, t.none)],

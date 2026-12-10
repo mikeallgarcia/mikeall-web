@@ -87,7 +87,7 @@ const COPY = {
     aboutEyebrow: "Sobre Mikeall",
     aboutTitle: "Del primer acorde al máster final.",
     aboutBody:
-      "Mikeall García canta, compone, produce y dirige cada sesión desde Punta Cana. Trabaja con personas, marcas y artistas de toda República Dominicana y de afuera.",
+      "Mikeall García canta, compone, produce y dirige cada sesión desde Santo Domingo. Trabaja con personas, marcas y artistas de toda República Dominicana y de afuera.",
     contactTitle: "Hablemos",
     whatsapp: "Escribir por WhatsApp",
     account: "Entrar a mi cuenta",
@@ -145,7 +145,7 @@ const COPY = {
     aboutEyebrow: "About Mikeall",
     aboutTitle: "From the first chord to the final master.",
     aboutBody:
-      "Mikeall García sings, writes, produces and runs every session from Punta Cana. He works with people, brands and artists across the Dominican Republic and abroad.",
+      "Mikeall García sings, writes, produces and runs every session from Santo Domingo. He works with people, brands and artists across the Dominican Republic and abroad.",
     contactTitle: "Let's talk",
     whatsapp: "Message on WhatsApp",
     account: "Go to my account",

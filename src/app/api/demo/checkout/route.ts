@@ -39,11 +39,16 @@ const selection = z.discriminatedUnion("path", [
     path: z.literal("live"),
     format: z.enum(keys(quote.live.formats)),
     eventType: z.enum(keys(quote.live.eventTypes)),
+    zone: z.enum(keys(quote.live.zones)),
     date,
     start: z.number().min(8).max(23),
     hours: z.number().int().min(1).max(quote.live.maxHours),
     extras: z.array(z.enum(keys(quote.live.extras))).max(10),
-    details: z.object({ city: z.string().trim().min(1).max(120), venue: z.string().trim().max(160).optional() }),
+    details: z.object({
+      city: z.string().trim().min(1).max(120),
+      country: z.string().trim().max(120).optional(),
+      venue: z.string().trim().max(160).optional(),
+    }),
   }),
   z.object({
     path: z.literal("master"),
@@ -91,7 +96,7 @@ const body = z.object({
   website: z.string().max(0).optional(), // honeypot
 });
 
-/** Hora local de Punta Cana (UTC-4) a ISO. */
+/** Hora local de República Dominicana (UTC-4) a ISO. */
 const toIso = (d: string, hour: number) => {
   const [y, m, day] = d.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, day, Math.floor(hour) + 4, (hour % 1) * 60)).toISOString();
@@ -106,6 +111,14 @@ export async function POST(request: NextRequest) {
   const transfer = method === "transfer" && parsed.data.selection.path !== "meeting";
   if (transfer && !receipt) return bad("receipt");
   const sel = { hours: 1, songs: 1, ...parsed.data.selection } as QuoteSelection;
+  // Fuera del país: el país es obligatorio para cotizar viaje y estadía.
+  if (
+    sel.path === "live" &&
+    quote.live.zones.find((z) => z.key === sel.zone)?.askCountry &&
+    !sel.details.country?.trim()
+  )
+    return bad("country");
+  const place = [sel.details.city, sel.details.country].filter((x) => x?.trim()).join(", ");
   const s = store();
   const now = new Date().toISOString();
 
@@ -126,11 +139,7 @@ export async function POST(request: NextRequest) {
       // Con transferencia la hora queda apartada hasta que Mikeall confirma el pago.
       status: transfer ? "held" : "confirmed",
       notes:
-        sel.path === "meeting"
-          ? quoteSummary(sel, lang)[0][1]
-          : sel.path === "live"
-            ? (sel.details.city ?? "")
-            : (sel.details.what ?? ""),
+        sel.path === "meeting" ? quoteSummary(sel, lang)[0][1] : sel.path === "live" ? place : (sel.details.what ?? ""),
       orderId: null,
       createdAt: now,
     };
@@ -140,7 +149,7 @@ export async function POST(request: NextRequest) {
     name: contact.name,
     email: contact.email,
     phone: contact.phone,
-    city: sel.details.city,
+    city: place || undefined,
   });
   const totals = quoteTotal(sel);
   let orderNumber: string | null = null;
