@@ -193,7 +193,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         <HeroVideo src="/video/hero-loop.mp4" poster="/images/hero-loop.jpg" pauseLabel={c.pause} playLabel={c.play} />
         <div aria-hidden className="absolute inset-0 bg-linear-to-t from-black via-black/55 to-black/30" />
         <div aria-hidden className="absolute inset-0 bg-linear-to-r from-black/70 via-black/20 to-transparent" />
-        <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pt-32 pb-16 sm:px-6 sm:pb-20 lg:pt-24 lg:pb-28">
+        <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center gap-6 px-4 pt-24 pb-14 sm:px-6 sm:pb-20 lg:flex-none lg:pt-24 lg:pb-28">
           <span className="text-[12px] font-bold tracking-[0.2em] text-white/75 uppercase">{c.eyebrow}</span>
           <h1 className="font-display text-[clamp(3.5rem,14vw,8.5rem)] leading-[0.84] font-black tracking-[-0.045em] uppercase [font-stretch:72%]">
             {c.titleA}
